@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kankotri Editor</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;700&family=Noto+Serif+Gujarati:wght@400;700&family=Rasa:wght@400;700&family=Baloo+Bhai+2:wght@400;700&family=Mukta+Vaani:wght@400;700&family=Anek+Gujarati:wght@400;700&family=Shrikhand&family=Mogra&family=Kumar+One&family=Farsan&family=Great+Vibes&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f3f2;--pn:#fff;--ink:#222222;--mut:#6b6b6b;--ln:#d6d6d6;--ac:#3d3d3d;--acx:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161616;--pn:#202020;--ink:#eeeeee;--mut:#a3a3a3;--ln:#3a3a3a;--ac:#e8e8e8;--acx:#161616;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161616;--pn:#202020;--ink:#eeeeee;--mut:#a3a3a3;--ln:#3a3a3a;--ac:#e8e8e8;--acx:#161616;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:var(--pn);border-bottom:1px solid var(--ln)}
+.bar b{color:var(--ac);margin-right:6px}.sp{flex:1}
+button,select,input,textarea{font:inherit;color:var(--ink)}
+button{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--ac)}button.p{background:var(--ac);color:var(--acx);border-color:var(--ac)}button.on{outline:2px solid var(--ac)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 320px}
+#view{overflow:auto;padding:12px;min-height:0}
+#wrap{position:relative;box-shadow:0 2px 14px #0004;margin:0 auto}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;--k:2;user-select:none;touch-action:none}
+#stage img{display:block;width:1800px;pointer-events:none}
+#stage.m{cursor:crosshair}
+.blk{position:absolute;display:flex;flex-direction:column;padding:4px;cursor:move;white-space:pre-wrap;overflow-wrap:anywhere;overflow:hidden}
+.blk.sel{outline:calc(2px*var(--k)) dashed var(--ac);overflow:visible}
+.blk:hover{outline:calc(1px*var(--k)) dashed var(--ac)}
+.t{width:100%}
+.rh{display:none;position:absolute;right:calc(-9px*var(--k));bottom:calc(-9px*var(--k));width:calc(18px*var(--k));height:calc(18px*var(--k));background:var(--ac);border-radius:50%;cursor:nwse-resize}
+.sel .rh{display:block}
+.ro{display:none;position:absolute;left:50%;top:calc(-34px*var(--k));width:calc(18px*var(--k));height:calc(18px*var(--k));margin-left:calc(-9px*var(--k));background:#fff;border:calc(3px*var(--k)) solid var(--ac);border-radius:50%;cursor:grab}.sel .ro{display:block}
+.rb{position:absolute;border:calc(2px*var(--k)) dashed var(--ac);background:#3d3d3d22}
+aside{background:var(--pn);border-left:1px solid var(--ln);overflow:auto;padding:10px;min-height:0}
+aside h4{margin:12px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.r{display:flex;gap:6px;align-items:center;margin:5px 0;flex-wrap:wrap}.r>label{width:78px;color:var(--mut);font-size:12px}
+.r input[type=number]{width:70px}.r select,.r textarea{flex:1;min-width:0}
+textarea{width:100%;min-height:96px;border:1px solid var(--ln);border-radius:8px;padding:6px;background:var(--bg);font-family:"Hind Vadodara","Noto Sans Gujarati",sans-serif;font-size:16px}
+input,select{background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:3px 5px}
+input[type=color]{padding:0;width:38px;height:28px}
+.hint{color:var(--mut);font-size:12px}
+#toast{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:20px;opacity:0;transition:.2s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.s{opacity:1}
+@media (max-width:820px){main{grid-template-columns:1fr;grid-template-rows:56vh auto}aside{border-left:0;border-top:1px solid var(--ln)}}
+#empty{max-width:420px;margin:60px auto;text-align:center;padding:20px}#empty[hidden]{display:none}
+</style></head><body>
+<header class="bar">
+<b>Kankotri Editor</b>
+<button id="addT" class="p">+ Text</button><button id="addC">▭ Cover old text</button><button id="addQ" title="Cover a word and type its replacement in one step">✎ Quick replace</button><button id="snCopy" title="Select part of the card and copy it as a picture">✂ Copy area</button><select id="snSel" style="max-width:150px"><option value="">Copied areas…</option></select><button id="snPaste">📋 Paste</button>
+<button id="undo">Undo</button>
+<label>Zoom <input id="zoom" type="range" min="15" max="150" value="50"></label>
+<label><input id="orig" type="checkbox"> Show original</label>
+<span class="sp"></span>
+<select id="area"></select><button id="addCrop" title="Export only part of the card">+ Crop area</button><button id="delCrop" title="Remove selected area">✕</button>
+<button id="png" class="p">Export PNG</button><button id="jpg">JPG</button>
+<button id="sv">Save card file</button><button id="ld">Open card file</button><input id="file" type="file" accept=".json" hidden>
+</header>
+<header class="bar"><b>Cards</b><select id="card" style="max-width:220px"></select><button id="newC" class="p">+ New card</button><button id="renC">Rename</button><button id="dupC">Copy card</button><button id="delC">Delete card</button><input id="imgf" type="file" accept="image/*,.pdf" multiple hidden><span class="hint">Add any kankotri as JPG, PNG or PDF</span></header>
+<header class="bar"><b>Find</b><input id="fq" placeholder="text to find" style="width:150px"><b>Replace</b><input id="frTo" placeholder="replace with" style="width:150px"><label><input type="checkbox" id="fcase"> Match case</label><label><input type="checkbox" id="fall"> All cards</label><button id="fnext">Find next</button><button id="frone">Replace</button><button id="frall" class="p">Replace all</button><span class="hint" id="fcnt"></span></header>
+<header class="bar"><b>Image text</b><button id="ocrScan">Scan card text (OCR)</button><button id="ocrNext">Find in image</button><button id="ocrOne">Replace this</button><button id="ocrAll" class="p">Replace all in image</button><span class="hint" id="ocrst">Uses the Find / Replace boxes above. Needs internet. Gujarati reading can be inaccurate.</span></header>
+<main>
+<section id="view"><div id="empty" hidden><h3>No kankotri added yet</h3><p>Tap <b>+ New card</b> and choose your invitation image to start editing.</p><button id="emptyAdd" class="p">+ New card</button></div><div id="wrap"><div id="stage"><img id="bg" alt="Invitation card"></div></div></section>
+<aside id="panel">
+<div id="none"><p><b>How to use</b></p>
+<p class="hint">0. Use <b>+ New card</b> in the Cards bar to add any kankotri (JPG, PNG or PDF) and switch between them.<br>1. Click <b>▭ Cover old text</b>, then drag a box over the old text on the card. It is filled with the card’s own colour (or cloned texture).<br>2. Click <b>+ Text</b> to add new text; drag it into place and drag the round corner handle to resize.<br>3. Click any block to change its text, font, colour and more.<br>4. Export as PNG or JPG when done. Your work is also saved in this browser automatically.</p>
+<div class="r"><label>Typing</label><select id="tmode"><option value="gu">Gujarati keyboard (paste/type Gujarati)</option><option value="en">English → Gujarati (type phonetically)</option></select></div>
+<div class="r"><label></label><label style="width:auto"><input id="dig" type="checkbox" checked> Gujarati digits (1 → ૧)</label></div>
+<p class="hint">English mode: type e.g. <i>Bhaavikaa</i> and press space → ભાવિકા. Use aa, ee, oo for long vowels; T D N L S for ટ ડ ણ ળ ષ; M for ં. Put text in {braces} to keep it English.</p></div>
+<div id="ed" hidden>
+<h4>Text</h4>
+<div data-g="t"><textarea id="text" data-k="text" placeholder="Type here…"></textarea>
+<div class="r"><button id="conv">Convert English → Gujarati</button><select id="tmode2"><option value="gu">Gujarati keyboard</option><option value="en">English → Gujarati</option></select></div></div>
+<div data-g="t"><h4>Style</h4>
+<div class="r"><label>Font</label><select data-k="font"><option>Hind Vadodara</option><option>Noto Sans Gujarati</option><option>Noto Serif Gujarati</option><option>Rasa</option><option>Baloo Bhai 2</option><option>Mukta Vaani</option><option>Anek Gujarati</option><option>Shrikhand</option><option>Mogra</option><option>Kumar One</option><option>Farsan</option><option>Great Vibes</option><option>Playfair Display</option></select></div>
+<div class="r"><label>Size</label><input type="number" data-k="size" min="6" max="300"><label style="width:auto">Colour</label><input type="color" data-k="color"><button id="pickT" title="Pick colour from the card">⌖</button></div>
+<div class="r"><label>Style</label><label><input type="checkbox" data-k="bold"> Bold</label><label><input type="checkbox" data-k="italic"> Italic</label></div>
+<div class="r"><label>Align</label><select data-k="align"><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option></select><select data-k="va"><option value="flex-start">Top</option><option value="center">Middle</option><option value="flex-end">Bottom</option></select></div>
+<div class="r"><label>Line gap</label><input type="number" step="0.05" data-k="lh"><label style="width:auto">Letter</label><input type="number" step="0.5" data-k="ls"></div>
+<div class="r"><label>Squeeze</label><input type="range" min="0.4" max="1.5" step="0.01" data-k="sq" style="flex:1"><button id="sq1" title="Back to normal width">100%</button></div><div class="hint">Below 100% makes the letters narrower (condensed); above makes them wider.</div><div class="r"><label>Angle °</label><input type="range" min="-180" max="180" step="1" data-k="rot" style="flex:1"><input type="number" data-k="rot"><button id="rot0">0°</button></div><div class="hint">Or drag the round handle above the selected box (hold Shift to snap to 15°).</div>
+<div class="r"><label>Opacity</label><input type="range" min="0.1" max="1" step="0.05" data-k="op"></div><div class="r"><label>Blur text</label><input type="range" min="0" max="20" step="0.5" data-k="blur" style="flex:1"></div><div class="r"><label>Shadow</label><label><input type="checkbox" data-k="sh"> On</label><input type="color" data-k="shc"></div><div class="r"><label>Shadow X / Y</label><input type="number" data-k="shx"><input type="number" data-k="shy"></div><div class="r"><label>Shadow blur</label><input type="range" min="0" max="30" step="0.5" data-k="shb" style="flex:1"></div>
+<div class="r"><label>Background</label><label><input type="checkbox" data-k="fill"> Fill</label></div></div>
+<div data-g="f"><h4>Fill</h4>
+<div data-g="p"><div class="r"><label>Angle °</label><input type="range" min="-180" max="180" step="1" data-k="rot" style="flex:1"><input type="number" data-k="rot"><button id="rot0p">0°</button></div><div class="r"><label>Mode</label><button id="mSolid">Solid colour</button><button id="mClone">Clone texture</button><button id="mBlur">Blur area</button></div>
+<div class="r" id="pbRow"><label>Blur</label><input type="range" min="1" max="40" data-k="pb" style="flex:1"></div><div class="r" id="srcRow"><label></label><button id="pickS">Pick clone source on card</button></div></div>
+<div class="r" id="bgRow"><label>Colour</label><input type="color" data-k="bg"><button id="pickB" title="Pick colour from the card">⌖ Pick</button><button id="match">Auto-match</button></div>
+<div class="r"><label>Corners</label><input type="number" data-k="rad" min="0"></div></div>
+<div data-g="s"><h4>Pasted text picture</h4><div class="r"><label>Size</label><input type="range" min="10" max="400" step="1" id="snSz" style="flex:1"><span class="hint" id="snV"></span></div><div class="r"><label>Angle °</label><input type="range" min="-180" max="180" step="1" data-k="rot" style="flex:1"><input type="number" data-k="rot"><button id="rot0s">0°</button></div><div class="r"><label>Opacity</label><input type="range" min="0.1" max="1" step="0.05" data-k="op" style="flex:1"></div><div class="r"><label>Clean bg</label><input type="range" min="0" max="45" step="1" id="snTh" style="flex:1"><span class="hint" id="snTv"></span></div><div class="r"><label></label><label><input type="checkbox" data-k="mul"> Darken blend (optional)</label></div><div class="hint">This is a picture of the copied text, so its words can’t be edited. Drag a corner to resize.</div></div>
+<h4>Block</h4>
+<div class="r"><button id="dup">Duplicate</button><button id="del">Delete</button><button id="fr">Front</button><button id="bk">Back</button></div><div class="r"><button id="cps">Copy style</button><button id="pst">Paste style</button></div>
+<div class="r"><label>Nudge</label><button data-n="-1,0">←</button><button data-n="1,0">→</button><button data-n="0,-1">↑</button><button data-n="0,1">↓</button></div>
+</div></aside></main>
+<div id="toast"></div>
+<script>
+(function(){
+let BW=1800,BH=1638;const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const bgI=$('#bg'),stage=$('#stage'),wrap=$('#wrap'),view=$('#view');
+let AREAS={};
+let blocks=[],sel=null,zoom=.5,mode=null,hist=[],lastSnap=0,typing='gu',DL=null;
+const els=new Map();let cards=[],cur=null;
+
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('s');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('s'),2600)};
+const uid=()=>'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const get=()=>blocks.find(b=>b.id===sel);
+/* ---------- sampling ---------- */
+let cx;function ctxS(){if(!cx){const c=document.createElement('canvas');c.width=BW;c.height=BH;cx=c.getContext('2d',{willReadFrequently:true});cx.drawImage(bgI,0,0,BW,BH)}return cx}
+function resetCx(){cx=null}const hex=a=>'#'+a.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+const med=a=>{a.sort((x,y)=>x-y);return a[a.length>>1]};
+function sampleAt(x,y){const d=ctxS().getImageData(Math.max(0,x-2),Math.max(0,y-2),5,5).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}const n=d.length/4;return hex([r/n,g/n,b/n])}
+function sampleRing(x,y,w,h){const c=ctxS(),R=[],G=[],B=[],o=6;const add=(px,py)=>{px=Math.min(BW-1,Math.max(0,px|0));py=Math.min(BH-1,Math.max(0,py|0));const d=c.getImageData(px,py,1,1).data;R.push(d[0]);G.push(d[1]);B.push(d[2])};
+for(let i=0;i<=w;i+=Math.max(2,w/40|0)){add(x+i,y-o);add(x+i,y+h+o)}for(let j=0;j<=h;j+=Math.max(2,h/40|0)){add(x-o,y+j);add(x+w+o,y+j)}return hex([med(R),med(G),med(B)])}
+/* ---------- render ---------- */
+function elOf(b){let e=els.get(b.id);if(!e){e=document.createElement('div');e.className='blk';e.dataset.id=b.id;e.innerHTML='<div class="t"></div><i class="rh"></i><i class="ro"></i>';stage.appendChild(e);els.set(b.id,e)}return e}
+function paint(b){const e=elOf(b),s=e.style;s.left=b.x+'px';s.top=b.y+'px';s.width=b.w+'px';s.height=b.h+'px';s.opacity=b.op??1;s.borderRadius=(b.rad||0)+'px';e.classList.toggle('sel',b.id===sel);e.classList.toggle('pt',b.type==='patch');
+const t=e.firstChild;
+if(b.type==='snip'){t.textContent='';s.transform=`rotate(${b.rot||0}deg)`;s.backgroundImage=`url("${b.img}")`;s.backgroundSize='100% 100%';s.backgroundRepeat='no-repeat';s.backgroundPosition='0 0';s.backgroundColor='transparent';s.mixBlendMode=b.mul?'multiply':'normal';s.padding='0'}else if(b.type==='patch'){t.textContent='';s.transform=`rotate(${b.rot||0}deg)`;s.backgroundImage=b.clone?`url("${bgI.src}")`:'none';s.backgroundSize=BW+'px '+BH+'px';s.backgroundRepeat='no-repeat';s.backgroundPosition=b.clone?`${-b.sx}px ${-b.sy}px`:'0 0';s.backgroundColor=(b.clone||b.blurArea)?'transparent':b.bg;s.backdropFilter=b.blurArea?`blur(${b.pb||8}px)`:'none'}
+else{s.transform=`rotate(${b.rot||0}deg)`;s.backgroundImage='none';s.backgroundColor=b.fill?b.bg:'transparent';s.color=b.color;s.fontFamily=`"${b.font}","Noto Sans Gujarati",sans-serif`;s.fontSize=b.size+'px';s.fontWeight=b.bold?700:400;s.fontStyle=b.italic?'italic':'normal';s.textAlign=b.align;s.lineHeight=b.lh;s.letterSpacing=b.ls+'px';s.justifyContent=b.va;t.textContent=b.text;s.overflow='visible';t.style.width=(100/(b.sq||1))+'%';t.style.transformOrigin='0 0';t.style.transform=`scaleX(${b.sq||1})`;t.style.filter=b.blur?`blur(${b.blur}px)`:'none';t.style.textShadow=b.sh?`${b.shx}px ${b.shy}px ${b.shb}px ${b.shc}`:'none'}}
+function all(){blocks.forEach(paint);$('#stage').style.visibility='visible'}
+function loadBlocks(a){a.forEach(b=>{if(b.type==='patch')b.rot??=0;if(b.type==='text'){b.sq??=1;b.blur??=0;b.sh??=false;b.shc??='#555555';b.shx??=2;b.shy??=2;b.shb??=4}});els.forEach(e=>e.remove());els.clear();blocks=a;sel=null;all();sync()}
+function save(){clearTimeout(save.t);save.t=setTimeout(persist,400)}
+function snap(f){const n=Date.now();if(f||n-lastSnap>900){hist.push(JSON.stringify(blocks));if(hist.length>60)hist.shift()}lastSnap=n}
+function setZoom(z){zoom=z;wrap.style.width=BW*z+'px';wrap.style.height=BH*z+'px';stage.style.transform=`scale(${z})`;stage.style.setProperty('--k',1/z);$('#zoom').value=Math.round(z*100)}
+function select(id){sel=id;blocks.forEach(paint);sync()}
+function sync(){const b=get();$('#none').hidden=!!b;$('#ed').hidden=!b;if(!b)return;
+$$('[data-g]').forEach(g=>{const k=g.dataset.g;g.hidden=b.type==='patch'?(k==='t'||k==='s'):b.type==='snip'?(k!=='s'):(k==='p'||k==='s')});
+$('[data-g="f"]').hidden=b.type==='snip';if(b.type==='snip'){const z=Math.round(b.w/b.iw*100);$('#snSz').value=z;$('#snV').textContent=z+'%';$('#snTh').value=b.th??14;$('#snTv').textContent=(b.th??14)+'%'}
+const pc=b.type==='patch'&&b.clone,pbl=b.type==='patch'&&b.blurArea;$('#bgRow').hidden=pc||pbl;$('#srcRow').hidden=!pc;$('#pbRow').hidden=!pbl;
+$$('[data-k]').forEach(i=>{const v=b[i.dataset.k];if(i.type==='checkbox')i.checked=!!v;else i.value=v??''});
+$('#tmode2').value=typing;$('#tmode').value=typing}
+/* ---------- create ---------- */
+const mkText=()=>({id:uid(),type:'text',x:Math.round(BW*.17),y:Math.round(BH*.18),w:Math.round(BW*.29),h:Math.round(BW*.05),text:'નવું લખાણ',font:'Hind Vadodara',size:Math.round(BW/53),color:'#2b2b2b',bold:true,italic:false,align:'center',va:'center',lh:1.3,ls:0,rot:0,op:1,fill:false,bg:'#eeeeee',rad:0,sq:1,blur:0,sh:false,shc:'#555555',shx:2,shy:2,shb:4});
+function add(b){snap(true);blocks.push(b);paint(b);select(b.id);save()}
+$('#addT').onclick=()=>{if(!cur)return toast('Add a card first');const b=mkText(),r=view.getBoundingClientRect();b.x=Math.round((view.scrollLeft+r.width/2)/zoom-b.w/2);b.y=Math.round((view.scrollTop+r.height/3)/zoom);add(b)};
+$('#addC').onclick=()=>cur?setMode('cover','Drag a box over the old text on the card'):toast('Add a card first');
+function setMode(m,msg){mode=m;stage.classList.toggle('m',!!m);if(msg)toast(msg)}
+/* ---------- pointer ---------- */
+let drag=null,rb=null;
+const pt=e=>{const r=wrap.getBoundingClientRect();return[(e.clientX-r.left)/zoom,(e.clientY-r.top)/zoom]};
+stage.addEventListener('pointerdown',e=>{const[x,y]=pt(e);
+if(mode==='cover'||mode==='crop'||mode==='qr'||mode==='snip'){drag={k:'cover',x0:x,y0:y};rb=document.createElement('div');rb.className='rb';stage.appendChild(rb);stage.setPointerCapture(e.pointerId);return}
+if(mode==='pickT'||mode==='pickB'){const b=get(),c=sampleAt(x|0,y|0);snap(true);if(mode==='pickT')b.color=c;else b.bg=c;paint(b);sync();save();setMode(null);return}
+if(mode==='pickS'){const b=get();snap(true);b.sx=Math.max(0,Math.min(BW-b.w,Math.round(x-b.w/2)));b.sy=Math.max(0,Math.min(BH-b.h,Math.round(y-b.h/2)));paint(b);save();setMode(null);return}
+const be=e.target.closest('.blk');if(!be){select(null);return}
+const b=blocks.find(q=>q.id===be.dataset.id);select(b.id);snap(true);
+drag={k:e.target.classList.contains('rh')?'rs':e.target.classList.contains('ro')?'ro':'mv',sx:x,sy:y,ox:b.x,oy:b.y,ow:b.w,oh:b.h};stage.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointermove',e=>{if(!drag)return;const[x,y]=pt(e);
+if(drag.k==='cover'){const l=Math.min(x,drag.x0),t=Math.min(y,drag.y0);Object.assign(rb.style,{left:l+'px',top:t+'px',width:Math.abs(x-drag.x0)+'px',height:Math.abs(y-drag.y0)+'px'});return}
+const b=get();if(drag.k==='ro'){let a=Math.atan2(y-(b.y+b.h/2),x-(b.x+b.w/2))*180/Math.PI+90;if(a>180)a-=360;a=e.shiftKey?Math.round(a/15)*15:Math.round(a);b.rot=a;$$('[data-k="rot"]').forEach(i=>i.value=a)}else if(drag.k==='mv'){b.x=Math.round(drag.ox+x-drag.sx);b.y=Math.round(drag.oy+y-drag.sy)}else{b.w=Math.max(20,Math.round(drag.ow+x-drag.sx));b.h=Math.max(16,Math.round(drag.oh+y-drag.sy));if(b.type==='snip')b.h=Math.round(b.w*b.ih/b.iw)}paint(b)});
+stage.addEventListener('pointerup',e=>{if(!drag)return;
+if(drag.k==='cover'){const[x,y]=pt(e),l=Math.round(Math.min(x,drag.x0)),t=Math.round(Math.min(y,drag.y0)),w=Math.round(Math.abs(x-drag.x0)),h=Math.round(Math.abs(y-drag.y0));rb.remove();rb=null;const wasCrop=mode==='crop',wasQ=mode==='qr',wasS=mode==='snip';setMode(null);if(wasS){if(w>8&&h>8)copyArea(l,t,w,h);drag=null;return}if(wasQ){if(w>8&&h>8){snap(true);qr(l,t,w,h,'',true)}drag=null;return}if(wasCrop){if(w>20&&h>20)addCrop(l,t,w,h);drag=null;return}
+if(w>8&&h>8){add({id:uid(),type:'patch',x:l,y:t,w,h,bg:sampleRing(l,t,w,h),clone:false,rot:0,sx:l,sy:Math.min(BH-h,t+h+6),op:1,rad:0})}}
+else{save()}drag=null});
+stage.addEventListener('dblclick',e=>{if(e.target.closest('.blk')&&get()?.type==='text'){$('#text').focus();$('#text').scrollIntoView({block:'nearest'})}});
+/* ---------- panel ---------- */
+$('#panel').addEventListener('input',e=>{const i=e.target,k=i.dataset.k;if(!k)return;const b=get();if(!b)return;snap();
+let v=i.type==='checkbox'?i.checked:(i.type==='number'||i.type==='range')?(parseFloat(i.value)||0):i.value;
+if(k==='text'&&typing==='en'&&e.inputType&&/^insert(Text|LineBreak|Paragraph)/.test(e.inputType)&&(e.data===null||/[^A-Za-z]/.test(e.data))){const p=i.selectionStart,head=i.value.slice(0,p);if((head.match(/\{/g)||[]).length===(head.match(/\}/g)||[]).length){const nh=conv(head);i.value=nh+i.value.slice(p);i.setSelectionRange(nh.length,nh.length);v=i.value}}
+b[k]=v;if(k==='rot')$$('[data-k="rot"]').forEach(x=>{if(x!==i)x.value=v});paint(b);save()});
+$('#text').addEventListener('blur',()=>{const b=get();if(b&&typing==='en'){const t=$('#text');t.value=conv(t.value);b.text=t.value;paint(b);save()}});
+$('#conv').onclick=()=>{const b=get(),t=$('#text');snap(true);t.value=conv(t.value);b.text=t.value;paint(b);save()};
+const setT=v=>{typing=v;$('#tmode').value=v;$('#tmode2').value=v};
+$('#tmode').onchange=e=>setT(e.target.value);$('#tmode2').onchange=e=>setT(e.target.value);
+$('#pickT').onclick=()=>setMode('pickT','Click a spot on the card to copy its colour');
+$('#pickB').onclick=()=>setMode('pickB','Click a spot on the card to copy its colour');
+$('#pickS').onclick=()=>setMode('pickS','Click the part of the card to copy texture from');
+$('#match').onclick=()=>{const b=get();snap(true);b.bg=sampleRing(b.x,b.y,b.w,b.h);paint(b);sync();save()};
+$('#mSolid').onclick=()=>{const b=get();snap(true);b.clone=false;b.blurArea=false;paint(b);sync();save()};
+$('#mClone').onclick=()=>{const b=get();snap(true);b.clone=true;b.blurArea=false;paint(b);sync();save();toast('Cloning nearby card texture. Use “Pick clone source” to change it')};
+$('#dup').onclick=dup;function dup(){const b=get();if(!b)return;const c=JSON.parse(JSON.stringify(b));c.id=uid();c.x+=24;c.y+=24;add(c)}
+$('#del').onclick=delB;function delB(){const b=get();if(!b)return;snap(true);blocks=blocks.filter(q=>q!==b);els.get(b.id).remove();els.delete(b.id);select(null);save()}
+const reorder=f=>{const b=get();if(!b)return;snap(true);blocks=blocks.filter(q=>q!==b);f?blocks.push(b):blocks.unshift(b);blocks.forEach(q=>stage.appendChild(elOf(q)));save()};
+$('#fr').onclick=()=>reorder(1);$('#bk').onclick=()=>reorder(0);
+$$('[data-n]').forEach(btn=>btn.onclick=()=>nudge(...btn.dataset.n.split(',').map(Number)));
+function nudge(dx,dy){const b=get();if(!b)return;snap();b.x+=dx;b.y+=dy;paint(b);save()}
+$('#undo').onclick=undo;function undo(){if(hist.length)loadBlocks(JSON.parse(hist.pop()));save()}
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const s=e.shiftKey?10:1;
+if(e.key==='ArrowLeft'){nudge(-s,0);e.preventDefault()}else if(e.key==='ArrowRight'){nudge(s,0);e.preventDefault()}else if(e.key==='ArrowUp'){nudge(0,-s);e.preventDefault()}else if(e.key==='ArrowDown'){nudge(0,s);e.preventDefault()}
+else if(e.key==='Delete'||e.key==='Backspace')delB();else if((e.ctrlKey||e.metaKey)&&e.key==='z'){undo();e.preventDefault()}else if((e.ctrlKey||e.metaKey)&&e.key==='d'){dup();e.preventDefault()}else if(e.key==='Escape')setMode(null)});
+$('#zoom').oninput=e=>setZoom(e.target.value/100);
+$('#orig').onchange=e=>{$$('.blk').forEach(x=>x.style.display=e.target.checked?'none':'')};
+/* ---------- English -> Gujarati ---------- */
+const C={ksh:'ક્ષ',chh:'છ',shr:'શ્ર',gn:'જ્ઞ',kh:'ખ',gh:'ઘ',ch:'ચ',jh:'ઝ',Th:'ઠ',Dh:'ઢ',th:'થ',dh:'ધ',ph:'ફ',bh:'ભ',sh:'શ',Sh:'ષ',tr:'ત્ર',k:'ક',g:'ગ',c:'ક',j:'જ',T:'ટ',D:'ડ',N:'ણ',t:'ત',d:'દ',n:'ન',p:'પ',f:'ફ',b:'બ',m:'મ',y:'ય',r:'ર',l:'લ',L:'ળ',v:'વ',w:'વ',s:'સ',S:'ષ',h:'હ',z:'ઝ',q:'ક',x:'ક્ષ'};
+const V={aa:['આ','ા'],ai:['ઐ','ૈ'],au:['ઔ','ૌ'],ee:['ઈ','ી'],ii:['ઈ','ી'],oo:['ઊ','ૂ'],uu:['ઊ','ૂ'],a:['અ',''],i:['ઇ','િ'],u:['ઉ','ુ'],e:['એ','ે'],o:['ઓ','ો'],A:['આ','ા'],I:['ઈ','ી'],U:['ઊ','ૂ']};
+const SG={M:'ં',H:'ઃ'};
+function word(w){let o='',i=0,pc=false;while(i<w.length){let m=null;
+for(let L=3;L>0&&!m;L--){const s0=w.substr(i,L);if(s0.length<L)continue;for(const s of [s0,s0.toLowerCase()]){if(L===1&&SG[s0]){m=['s',SG[s0],1];break}if(C[s]){m=['c',C[s],L];break}if(V[s]){m=['v',V[s],L];break}}}
+if(!m){o+=w[i];pc=false;i++;continue}
+if(m[0]==='c'){if(pc)o+='્';o+=m[1];pc=true}else if(m[0]==='v'){o+=pc?m[1][1]:m[1][0];pc=false}else{o+=m[1];pc=false}i+=m[2]}return o}
+const GD='૦૧૨૩૪૫૬૭૮૯';
+function conv(t){return t.split(/(\{[^}]*\})/).map(s=>/^\{[^}]*\}$/.test(s)?s.slice(1,-1):s.replace(/[A-Za-z]+/g,word).replace(/[0-9]/g,d=>$('#dig').checked?GD[d]:d)).join('')}
+/* ---------- export ---------- */
+async function draw(areaKey,sc){const[ax,ay,aw,ah]=AREAS[areaKey],c=document.createElement('canvas');c.width=aw*sc;c.height=ah*sc;const g=c.getContext('2d');g.scale(sc,sc);g.translate(-ax,-ay);g.drawImage(bgI,0,0,BW,BH);
+const fonts=[...new Set(blocks.filter(b=>b.type==='text').map(b=>b.font))];try{await Promise.all(fonts.flatMap(f=>[document.fonts.load(`400 20px "${f}"`,'અઆ Ab'),document.fonts.load(`700 20px "${f}"`,'અઆ Ab')]))}catch(e){}
+const sI={};for(const b of blocks)if(b.type==='snip')sI[b.id]=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=b.img});
+for(const b of blocks){g.save();g.globalAlpha=b.op??1;const rr=(w,h)=>{g.beginPath();g.roundRect?g.roundRect(0,0,w,h,b.rad||0):g.rect(0,0,w,h)};
+if(b.type==='snip'){const im=sI[b.id];if(im){g.translate(b.x+b.w/2,b.y+b.h/2);g.rotate((b.rot||0)*Math.PI/180);g.translate(-b.w/2,-b.h/2);if(b.mul)g.globalCompositeOperation='multiply';g.drawImage(im,0,0,b.w,b.h)}g.restore();continue}
+if(b.type==='patch'&&b.blurArea){const tm=document.createElement('canvas');tm.width=c.width;tm.height=c.height;tm.getContext('2d').drawImage(c,0,0);g.setTransform(sc,0,0,sc,-ax*sc,-ay*sc);g.translate(b.x+b.w/2,b.y+b.h/2);g.rotate((b.rot||0)*Math.PI/180);g.beginPath();g.rect(-b.w/2,-b.h/2,b.w,b.h);g.setTransform(1,0,0,1,0,0);g.clip();g.filter=`blur(${(b.pb||8)*sc}px)`;g.drawImage(tm,0,0);g.restore();continue}
+if(b.type==='patch'){g.translate(b.x+b.w/2,b.y+b.h/2);g.rotate((b.rot||0)*Math.PI/180);g.translate(-b.w/2,-b.h/2);if(b.clone)g.drawImage(bgI,b.sx,b.sy,b.w,b.h,0,0,b.w,b.h);else{rr(b.w,b.h);g.fillStyle=b.bg;g.fill()}g.restore();continue}
+g.translate(b.x+b.w/2,b.y+b.h/2);g.rotate((b.rot||0)*Math.PI/180);g.translate(-b.w/2,-b.h/2);
+if(b.fill){rr(b.w,b.h);g.fillStyle=b.bg;g.fill()}
+g.font=`${b.italic?'italic ':''}${b.bold?700:400} ${b.size}px "${b.font}","Noto Sans Gujarati",sans-serif`;g.fillStyle=b.color;g.textBaseline='middle';g.textAlign=b.align;if('letterSpacing' in g)g.letterSpacing=b.ls+'px';
+const sq=b.sq||1,pad=4,mw=(b.w-pad*2)/sq,L=[];b.text.split('\n').forEach(p=>{let cur='';p.split(' ').forEach(wd=>{const t=cur?cur+' '+wd:wd;if(cur&&g.measureText(t).width>mw){L.push(cur);cur=wd}else cur=t});L.push(cur)});
+const lh=b.size*b.lh,tot=L.length*lh;let y0=b.va==='center'?(b.h-tot)/2:b.va==='flex-end'?b.h-tot-pad:pad;const x=b.align==='center'?mw/2:b.align==='right'?mw:0;
+g.translate(pad,0);g.scale(sq,1);if(b.blur&&'filter' in g)g.filter=`blur(${b.blur*sc}px)`;if(b.sh){const r=(b.rot||0)*Math.PI/180;g.shadowColor=b.shc;g.shadowOffsetX=(b.shx*Math.cos(r)-b.shy*Math.sin(r))*sc;g.shadowOffsetY=(b.shx*Math.sin(r)+b.shy*Math.cos(r))*sc;g.shadowBlur=b.shb*sc}
+L.forEach((l,i)=>g.fillText(l,x,y0+(i+.5)*lh));g.restore()}
+return c}
+function dlFile(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+const safe=s=>(s||'kankotri').replace(/[^\w\u0A80-\u0AFF-]+/g,'_');
+async function exp(fmt){if(!cur){toast('Add a card first');return}const k=$('#area').value;toast('Preparing…');const c=await draw(k,2);c.toBlob(bl=>{dlFile(`${safe(cur.name)}-${k==='all'?'full':safe($('#area').selectedOptions[0].textContent)}.${fmt==='png'?'png':'jpg'}`,bl);toast('Downloaded')},fmt==='png'?'image/png':'image/jpeg',.93)}
+$('#png').onclick=()=>exp('png');$('#jpg').onclick=()=>exp('jpg');
+/* ---------- card library (stored in this browser) ---------- */
+let db=null;
+function idb(){return new Promise(r=>{try{const q=indexedDB.open('kankotri-editor',1);q.onupgradeneeded=()=>q.result.createObjectStore('cards',{keyPath:'id'});q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
+const tx=(m,f)=>new Promise(r=>{if(!db)return r(null);try{const t=db.transaction('cards',m),q=f(t.objectStore('cards'));t.oncomplete=()=>r(q&&q.result);t.onerror=t.onabort=()=>r(null)}catch(e){r(null)}});
+const dbAll=()=>tx('readonly',s=>s.getAll()),dbPut=c=>tx('readwrite',s=>s.put(c)),dbDel=id=>tx('readwrite',s=>s.delete(id));
+function persist(){if(!cur)return;cur.blocks=blocks;cur.t=Date.now();dbPut(cur)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)persist()});
+function refreshAreas(){AREAS={all:[0,0,BW,BH]};const s=$('#area');s.innerHTML='<option value="all">Whole card</option>';(cur.crops||[]).forEach((c,i)=>{AREAS['c'+i]=[c.x,c.y,c.w,c.h];const o=document.createElement('option');o.value='c'+i;o.textContent=c.name;s.appendChild(o)})}
+function fillCards(){const s=$('#card');s.innerHTML='';cards.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;s.appendChild(o)});if(cur)s.value=cur.id}
+async function openCard(id){persist();const c=cards.find(q=>q.id===id);if(!c)return;cur=c;BW=c.w;BH=c.h;hist=[];ocrIdx=-1;if(hl)hl.style.display='none';$('#wrap').hidden=false;$('#empty').hidden=true;await new Promise(r=>{bgI.onload=r;bgI.onerror=r;bgI.src=c.img});bgI.style.width=BW+'px';resetCx();refreshAreas();setZoom(Math.min(1,Math.max(.15,(view.clientWidth-28)/BW)));loadBlocks(c.blocks||[]);fillCards()}
+async function addCard(cv,name){const c={id:uid(),name,img:cv.toDataURL('image/jpeg',.92),w:cv.width,h:cv.height,blocks:[],crops:[],t:Date.now()};cards.push(c);await dbPut(c);await openCard(c.id)}
+function fitCanvas(src,w,h){const k=Math.min(1,2400/w),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c}
+function trim(cv){const s=300/cv.width,t=document.createElement('canvas');t.width=300;t.height=Math.max(1,Math.round(cv.height*s));const g=t.getContext('2d');g.drawImage(cv,0,0,t.width,t.height);const d=g.getImageData(0,0,t.width,t.height).data;let x0=t.width,y0=t.height,x1=0,y1=0;
+for(let y=0;y<t.height;y++)for(let x=0;x<t.width;x++){const i=(y*t.width+x)*4;if(d[i]<244||d[i+1]<244||d[i+2]<244){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+if(x1<=x0||y1<=y0)return cv;const X=Math.floor(x0/s)+2,Y=Math.floor(y0/s)+2,W=Math.floor((x1-x0)/s)-4,H=Math.floor((y1-y0)/s)-4,o=document.createElement('canvas');o.width=W;o.height=H;o.getContext('2d').drawImage(cv,X,Y,W,H,0,0,W,H);return o}
+const PU='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+async function loadPdf(){if(window.pdfjsLib)return;await new Promise((r,j)=>{const s=document.createElement('script');s.src=PU+'pdf.min.js';s.onload=r;s.onerror=j;document.head.appendChild(s)});const w=await(await fetch(PU+'pdf.worker.min.js')).text();pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([w],{type:'text/javascript'}))}
+async function importFile(f){try{
+if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)){toast('Reading PDF…');await loadPdf();const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
+for(let n=1;n<=pdf.numPages;n++){const p=await pdf.getPage(n),v1=p.getViewport({scale:1}),v=p.getViewport({scale:Math.min(3,2800/v1.width)}),c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;await addCard(trim(fitCanvas(c,c.width,c.height)),f.name.replace(/\.pdf$/i,'')+(pdf.numPages>1?' p'+n:''))}}
+else{const u=URL.createObjectURL(f),im=new Image();await new Promise((r,j)=>{im.onload=r;im.onerror=j;im.src=u});await addCard(fitCanvas(im,im.naturalWidth,im.naturalHeight),f.name.replace(/\.[^.]+$/,''));URL.revokeObjectURL(u)}
+toast('Card added')}catch(e){const m='Could not read that file. PDFs need internet once; otherwise use a JPG or PNG'+' ['+(e&&e.message?e.message:String(e))+']';console.error(e);toast(m);clearTimeout(toast.h);toast.h=setTimeout(()=>$('#toast').classList.remove('s'),10000)}}
+$('#newC').onclick=()=>$('#imgf').click();$('#emptyAdd').onclick=()=>$('#newC').click();
+$('#imgf').onchange=async e=>{for(const f of e.target.files)await importFile(f);e.target.value=''};
+$('#card').onchange=e=>openCard(e.target.value);
+$('#renC').onclick=()=>{if(!cur)return;const n=prompt('Card name',cur.name);if(n){cur.name=n;fillCards();persist()}};
+$('#dupC').onclick=async()=>{if(!cur)return;persist();const c=JSON.parse(JSON.stringify(cur));c.id=uid();c.name+=' copy';cards.push(c);await dbPut(c);await openCard(c.id)};
+$('#delC').onclick=async()=>{if(!cur)return;if(!confirm('Delete “'+cur.name+'” and all its edits?'))return;const id=cur.id;cards=cards.filter(c=>c.id!==id);await dbDel(id);cur=null;if(!cards.length)showEmpty();else await openCard(cards[0].id)};
+$('#addCrop').onclick=()=>cur?setMode('crop','Drag around the area you want to export (e.g. one page)'):toast('Add a card first');
+function addCrop(x,y,w,h){const n=prompt('Name for this export area','Area '+((cur.crops||[]).length+1));if(!n)return;(cur.crops=cur.crops||[]).push({name:n,x,y,w,h});refreshAreas();$('#area').value='c'+(cur.crops.length-1);persist()}
+$('#delCrop').onclick=()=>{if(!cur)return;const k=$('#area').value;if(k==='all')return;cur.crops.splice(+k.slice(1),1);refreshAreas();persist()};
+$('#sv').onclick=()=>{if(!cur)return toast('Add a card first');persist();dlFile(safe(cur.name)+'.kankotri.json',new Blob([JSON.stringify(cur)],{type:'application/json'}));toast('Card file saved (image + all edits)')};
+$('#ld').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const c=JSON.parse(await f.text());if(!c.img||!c.w||!c.h)throw 0;c.id=uid();c.blocks=c.blocks||[];c.crops=c.crops||[];c.t=Date.now();cards.push(c);await dbPut(c);await openCard(c.id);toast('Card opened')}catch(x){toast('That is not a valid card file')}e.target.value=''};
+function showEmpty(){cur=null;hist=[];loadBlocks([]);bgI.removeAttribute('src');$('#wrap').hidden=true;$('#empty').hidden=false;$('#area').innerHTML='<option value="all">Whole card</option>';fillCards();const tt=$('#ttl');if(tt)tt.textContent='No card'}
+/* ---------- find & replace, style copy, rotate, blur ---------- */
+const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const fqv=()=>{const q=$('#fq').value;return typing==='en'?conv(q):q};
+const rpv=()=>{const q=$('#frTo').value;return typing==='en'?conv(q):q};
+const mkRx=()=>{const q=fqv();return q?new RegExp(esc(q),$('#fcase').checked?'g':'gi'):null};
+const hasM=(re,t)=>new RegExp(re.source,re.flags).test(t);
+function matches(){persist();const re=mkRx(),l=[];if(!re||!cur)return l;($('#fall').checked?cards:[cur]).forEach(c=>(c.blocks||[]).forEach(b=>{if(b.type==='text'&&hasM(re,b.text))l.push([c,b])}));return l}
+function count(){const l=matches();$('#fcnt').textContent=$('#fq').value?l.length+' block'+(l.length===1?'':'s')+' found':'';return l}
+async function goTo(c,b){if(c!==cur)await openCard(c.id);select(b.id);view.scrollTo({left:Math.max(0,b.x*zoom-60),top:Math.max(0,b.y*zoom-60),behavior:'smooth'})}
+$('#fnext').onclick=async()=>{const l=count();if(!l.length){toast('No text block contains that');return}const i=l.findIndex(([c,b])=>c===cur&&b.id===sel),[c,b]=l[(i+1)%l.length];await goTo(c,b)};
+$('#frone').onclick=async()=>{const b=get(),re=mkRx();if(b&&b.type==='text'&&re&&hasM(re,b.text)){snap(true);const r=rpv();b.text=b.text.replace(re,()=>r);paint(b);sync();save();count();toast('Replaced in this block');return}$('#fnext').click()};
+$('#frall').onclick=()=>{const l=matches(),r=rpv(),re=mkRx();if(!l.length){toast('No text block contains that');return}snap(true);l.forEach(([c,b])=>{b.text=b.text.replace(new RegExp(re.source,re.flags),()=>r);if(c===cur)paint(b);else dbPut(c)});sync();save();count();toast('Replaced in '+l.length+' block'+(l.length===1?'':'s'))};
+$('#fq').oninput=count;$('#fall').onchange=count;$('#fcase').onchange=count;
+let sty=null;const SK=['font','size','color','bold','italic','align','va','lh','ls','sq','op','blur','sh','shc','shx','shy','shb','fill','bg'];
+$('#cps').onclick=()=>{const b=get();if(!b||b.type!=='text')return;sty={};SK.forEach(k=>sty[k]=b[k]);toast('Style copied')};
+$('#pst').onclick=()=>{const b=get();if(!b||b.type!=='text'||!sty){toast('Copy a style from a text block first');return}snap(true);Object.assign(b,sty);paint(b);sync();save()};
+$('#rot0').onclick=()=>{const b=get();if(!b)return;snap(true);b.rot=0;paint(b);sync();save()};
+$('#mBlur').onclick=()=>{const b=get();snap(true);b.blurArea=true;b.clone=false;b.pb=b.pb||8;paint(b);sync();save();toast('Blurs everything under this box')};
+$('#sq1').onclick=()=>{const b=get();if(!b)return;snap(true);b.sq=1;paint(b);sync();save()};
+/* ---------- quick replace + image-text (OCR) find/replace (desktop) ---------- */
+function inkColor(x,y,w,h){x=Math.max(0,x|0);y=Math.max(0,y|0);w=Math.max(1,Math.min(BW-x,w|0));h=Math.max(1,Math.min(BH-y,h|0));const d=ctxS().getImageData(x,y,w,h).data,L=[];for(let i=0;i<d.length;i+=4)L.push([.299*d[i]+.587*d[i+1]+.114*d[i+2],i]);L.sort((a,b)=>a[0]-b[0]);const n=Math.max(1,Math.floor(L.length*.06));let r=0,g=0,b=0;for(let k=0;k<n;k++){const i=L[k][1];r+=d[i];g+=d[i+1];b+=d[i+2]}return hex([r/n,g/n,b/n])}
+function qr(x,y,w,h,text,focus){const p=Math.max(2,Math.round(h*.08));x=Math.max(0,x-p);y=Math.max(0,y-p);w+=2*p;h+=2*p;
+const bg=sampleRing(x,y,w,h),ink=inkColor(x,y,w,h),size=Math.max(8,Math.round(h*.6));
+const pa={id:uid(),type:'patch',x,y,w,h,bg,clone:false,rot:0,sx:x,sy:Math.min(BH-h,y+h+6),op:1,rad:0};
+const tb=Object.assign(mkText(),{x,y,w,h,text:text||'',size,color:ink,bold:true,align:'center',va:'center',lh:1.2});
+if(text){const need=Math.round(text.length*size*.6);if(need>w){tb.x=Math.max(0,x-Math.round((need-w)/2));tb.w=need}}
+blocks.push(pa,tb);paint(pa);paint(tb);select(tb.id);save();if(focus)$('#text').focus()}
+$('#addQ').onclick=()=>cur?setMode('qr','Drag a box around the word you want to replace, then type the new word'):toast('Add a card first');
+const TJS='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+let hl=null,ocrIdx=-1;
+function showHL(h){if(!hl){hl=document.createElement('div');hl.style.cssText='position:absolute;pointer-events:none;border:calc(3px*var(--k)) dashed #d68a00;background:#ffd80040;z-index:5';stage.appendChild(hl)}
+if(!h){hl.style.display='none';return}hl.style.display='block';Object.assign(hl.style,{left:h.x-4+'px',top:h.y-4+'px',width:h.w+8+'px',height:h.h+8+'px'});view.scrollTo({left:Math.max(0,h.x*zoom-80),top:Math.max(0,h.y*zoom-120),behavior:'smooth'})}
+async function ocrScan(){if(!cur){toast('Add a card first');return}const st=$('#ocrst');
+try{if(!window.Tesseract){st.textContent='Loading reader…';await new Promise((r,j)=>{const s=document.createElement('script');s.src=TJS;s.onload=r;s.onerror=j;document.head.appendChild(s)})}
+const res=await Tesseract.recognize(cur.img,'guj+eng',{logger:m=>{if(m.status)st.textContent=m.status+(m.progress!=null?' '+Math.round(m.progress*100)+'%':'')}});
+const lines=[];(res.data.lines||[]).forEach(l=>{const ws=(l.words||[]).filter(w=>w.text&&w.text.trim()).map(w=>({t:w.text.trim(),x:w.bbox.x0,y:w.bbox.y0,w:w.bbox.x1-w.bbox.x0,h:w.bbox.y1-w.bbox.y0}));if(ws.length)lines.push(ws)});
+cur.ocr=lines;persist();ocrIdx=-1;st.textContent=lines.length?lines.length+' lines read. Type a word in Find, then tap “Find in image”.':'No text could be read from this image.'}
+catch(e){st.textContent='Could not read the image text ['+(e&&e.message?e.message:e)+']. This needs internet.'}}
+function ocrHits(){const re=mkRx(),out=[];if(!re||!cur||!cur.ocr)return out;
+cur.ocr.forEach(line=>{const ws=line.filter(w=>!w.gone);if(!ws.length)return;let s='';const pos=ws.map(w=>{const a=s?s.length+1:0;s+=(s?' ':'')+w.t;return[a,s.length]});
+const rg=new RegExp(re.source,re.flags),used=new Set();let m;
+while((m=rg.exec(s))){if(!m[0].length){rg.lastIndex++;continue}const a=m.index,b=a+m[0].length,idx=[];ws.forEach((w,i)=>{if(pos[i][0]<b&&pos[i][1]>a)idx.push(i)});
+if(!idx.length||idx.every(i=>used.has(i)))continue;idx.forEach(i=>used.add(i));const g=idx.map(i=>ws[i]);
+const x0=Math.min(...g.map(w=>w.x)),y0=Math.min(...g.map(w=>w.y)),x1=Math.max(...g.map(w=>w.x+w.w)),y1=Math.max(...g.map(w=>w.y+w.h));
+out.push({x:x0,y:y0,w:x1-x0,h:y1-y0,src:g.map(w=>w.t).join(' '),ws:g})}});return out}
+function repHit(h){const re=mkRx(),t=h.src.replace(new RegExp(re.source,re.flags),()=>rpv());qr(h.x,h.y,h.w,h.h,t,false);h.ws.forEach(w=>w.gone=1)}
+$('#ocrScan').onclick=ocrScan;
+$('#ocrNext').onclick=()=>{if(!cur||!cur.ocr){toast('Scan the card text first');return}const h=ocrHits();if(!h.length){$('#ocrst').textContent='No match in the image text.';showHL(null);return}ocrIdx=(ocrIdx+1)%h.length;showHL(h[ocrIdx]);$('#ocrst').textContent='Match '+(ocrIdx+1)+' of '+h.length};
+$('#ocrOne').onclick=()=>{const h=ocrHits();if(!h.length){toast('Use “Find in image” first');return}snap(true);repHit(h[Math.min(Math.max(ocrIdx,0),h.length-1)]);ocrIdx=-1;showHL(null);$('#ocrst').textContent='Replaced. Check it and adjust the new text block if needed.'};
+$('#ocrAll').onclick=()=>{const h=ocrHits();if(!h.length){toast('No match in the image text');return}snap(true);h.forEach(repHit);ocrIdx=-1;showHL(null);$('#ocrst').textContent='Replaced '+h.length+'. Adjust size or font on each new text block if needed.'};
+/* ---------- copy area as picture + paste ---------- */
+let snips=[];try{snips=JSON.parse(localStorage.getItem('kankotri-snips')||'[]')}catch(e){}
+function snipUI(sel){const s=$('#snSel');s.innerHTML='<option value="">Copied areas…</option>';snips.forEach((q,i)=>{const o=document.createElement('option');o.value=i;o.textContent=q.name;s.appendChild(o)});if(sel!=null)s.value=sel}
+function snipSave(){try{localStorage.setItem('kankotri-snips',JSON.stringify(snips))}catch(e){}}
+function addSnip(img,w,h){snips.push({raw:img,w,h,name:'Area '+(snips.length?parseInt(snips[snips.length-1].name.slice(5))+1:1)+' ('+w+'×'+h+')'});while(snips.length>8)snips.shift();snipSave();snipUI(snips.length-1);toast('Copied. Tap 📋 Paste to place it anywhere')}
+function copyArea(x,y,w,h){x=Math.max(0,x);y=Math.max(0,y);w=Math.min(BW-x,w);h=Math.min(BH-y,h);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bgI,x,y,w,h,0,0,w,h);addSnip(c.toDataURL('image/png'),w,h)}
+$('#snCopy').onclick=()=>cur?setMode('snip','Drag a box around the text you want to copy'):toast('Add a card first');
+$('#snPaste').onclick=()=>{if(!cur){toast('Add a card first');return}const q=snips[$('#snSel').value];if(!q){toast('Copy an area first');return}
+let k=Math.min(1,BW*.9/q.w);const w=Math.round(q.w*k),h=Math.round(q.h*k);
+const raw=q.raw||q.img;cutBg(raw,.14,im=>add({id:uid(),type:'snip',raw,th:14,x:Math.max(0,Math.round((view.scrollLeft+view.clientWidth/2)/zoom-w/2)),y:Math.max(0,Math.round((view.scrollTop+view.clientHeight/3)/zoom)),w,h,iw:q.w,ih:q.h,img:im,rot:0,op:1,mul:false}))};
+$('#snSz').oninput=e=>{const b=get();if(!b||b.type!=='snip')return;snap();const k=e.target.value/100;b.w=Math.round(b.iw*k);b.h=Math.round(b.ih*k);paint(b);save();$('#snV').textContent=e.target.value+'%'};
+function cutBg(raw,th,cb){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);const id=g.getImageData(0,0,c.width,c.height),d=id.data,P=[[],[],[]];
+for(let i=0;i<d.length;i+=16){P[0].push(d[i]);P[1].push(d[i+1]);P[2].push(d[i+2])}
+const pp=P.map(a=>{a.sort((x,y)=>x-y);return Math.max(1,a[Math.floor(a.length*.85)])});
+for(let i=0;i<d.length;i+=4){let a0=0;for(let k=0;k<3;k++)a0=Math.max(a0,(pp[k]-d[i+k])/pp[k]);const a=Math.max(0,Math.min(1,(a0-th)/(1-th)));if(a<=0||a0<=0){d[i+3]=0;continue}
+for(let k=0;k<3;k++)d[i+k]=Math.max(0,Math.min(255,(d[i+k]-pp[k]*(1-a0))/a0));d[i+3]=Math.round(a*255)}
+g.putImageData(id,0,0);cb(c.toDataURL('image/png'))};im.onerror=()=>cb(raw);im.src=raw}
+$('#snTh').oninput=e=>{$('#snTv').textContent=e.target.value+'%'};
+$('#snTh').onchange=e=>{const b=get();if(!b||b.type!=='snip'||!b.raw){toast('This older pasted picture can’t be cleaned. Paste it again');return}snap(true);b.th=+e.target.value;cutBg(b.raw,b.th/100,im=>{b.img=im;paint(b);save()})};
+$('#rot0s').onclick=()=>{const b=get();if(!b)return;snap(true);b.rot=0;paint(b);sync();save()};
+snipUI();
+$('#rot0p').onclick=()=>{const b=get();if(!b)return;snap(true);b.rot=0;paint(b);sync();save()};
+(async()=>{db=await idb();cards=(await dbAll())||[];cards.sort((a,b)=>a.t-b.t);const old=cards.filter(c=>c.name==='Bhavika (sample)'&&!(c.blocks||[]).length);for(const c of old)await dbDel(c.id);cards=cards.filter(c=>!old.includes(c));if(!cards.length)showEmpty();else await openCard(cards[cards.length-1].id)})();
+
+})();
+</script></body></html>
